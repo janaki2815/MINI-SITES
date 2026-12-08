@@ -1,0 +1,217 @@
+/* ============================================================
+   The mascot — layered SVG, animated with CSS transforms only.
+   --gaze-x / --gaze-y are set by the page (inherited), so pointer
+   movement never triggers a React render.
+   ============================================================ */
+
+.jax-char {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Gaze is inherited from the page root so pointer tracking actually works;
+   the fallback keeps the eyes centred when no ancestor sets it. */
+
+.jax-char--ledge,
+.jax-char--head {
+  aspect-ratio: 640 / 540;
+}
+
+.jax-char--wave {
+  aspect-ratio: 640 / 800;
+}
+
+.jax-char__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.jax-char--wave .jax-char__layer,
+.jax-char--head .jax-char__layer {
+  position: relative;
+}
+
+.jax-char__layer--head {
+  z-index: 1;
+}
+
+.jax-char__layer--hands {
+  z-index: 3;
+}
+
+/* ---------- pupils follow the cursor ---------- */
+
+.jax-char__pupils {
+  transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+  transition: transform 0.22s ease-out;
+}
+
+/* ---------- eyelids ---------- */
+
+.jax-char__lid {
+  transform: translateY(-190px);
+  transition: transform 0.1s ease-out;
+}
+
+.jax-char.is-blinking .jax-char__lid {
+  transform: translateY(0);
+}
+
+/* ---------- breathing ---------- */
+
+.jax-char__head {
+  transform-origin: 320px 470px;
+  animation: jax-breathe 5.6s ease-in-out infinite;
+}
+
+.jax-char__tilt {
+  transform-origin: 320px 470px;
+}
+
+.jax-char--exp-sleepy .jax-char__tilt {
+  animation: jax-nod 7s ease-in-out infinite;
+}
+
+.jax-char--exp-sunset .jax-char__tilt {
+  animation: none;
+}
+
+/* ---------- hair ---------- */
+
+.jax-char__tuft {
+  transform-box: view-box;
+  animation-duration: 4.4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.jax-char__tuft--1 {
+  transform-origin: 258px 100px;
+  animation-name: jax-tuft-1;
+  animation-delay: -0.4s;
+}
+
+.jax-char__tuft--2 {
+  transform-origin: 322px 96px;
+  animation-name: jax-tuft-2;
+  animation-delay: -1.5s;
+}
+
+.jax-char__tuft--3 {
+  transform-origin: 386px 100px;
+  animation-name: jax-tuft-3;
+  animation-delay: -2.6s;
+}
+
+/* ---------- waving ---------- */
+
+.jax-char__wave-arm {
+  transform-box: view-box;
+  transform-origin: 470px 606px;
+  animation: jax-wave 2.6s ease-in-out infinite;
+}
+
+@keyframes jax-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.006);
+  }
+}
+
+@keyframes jax-nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(1.4deg) translateY(3px);
+  }
+  70% {
+    transform: rotate(-0.8deg);
+  }
+}
+
+@keyframes jax-tuft-1 {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4.5deg);
+  }
+}
+
+@keyframes jax-tuft-2 {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+@keyframes jax-tuft-3 {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-3.6deg);
+  }
+}
+
+@keyframes jax-wave {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+/* ---------- sleeping ---------- */
+
+.jax-char.is-sleeping .jax-char__lid {
+  transform: translateY(0) !important;
+  transition: none;
+}
+
+/* ---------- mode-driven head pose (driven by .home.is-mode-*) ---------- */
+
+.home.is-mode-sleeping .jax-char__head {
+  animation: none;
+  transform: translateY(6px) rotate(2deg);
+  transition: transform 0.6s ease;
+}
+
+.home.is-mode-excited .jax-char__head,
+.home.is-mode-navigating .jax-char__head,
+.home.is-mode-waking .jax-char__head {
+  transform: translateY(-6px);
+  transition: transform 0.25s ease;
+}
+
+.home.is-mode-stirring .jax-char__head {
+  transform: translateY(-2px);
+  transition: transform 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jax-char__head,
+  .jax-char__tilt,
+  .jax-char__tuft,
+  .jax-char__wave-arm {
+    animation: none !important;
+  }
+}

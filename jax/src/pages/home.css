@@ -1,0 +1,823 @@
+/* ============================================================
+   Home — the single-screen artboard.
+
+   Everything inside .home__art is positioned in the artboard's own
+   1600 × 900 space and scaled with --art-scale, so the composition
+   is identical at every desktop size and never scrolls.
+   ============================================================ */
+
+.home {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  --ink: #0c0d10;
+  --cream: #fcf8ed;
+  --sky-a: #e61c1c;
+  --sky-b: #e61c1c;
+  --orb-x: 83%;
+  --orb-y: 21%;
+  --sun-o: 0;
+  --moon-o: 0;
+  --stars-o: 0;
+  --cloud-o: 0;
+  --wash-c: #ffffff;
+  --wash-o: 0;
+  --art-scale: 1;
+  --gaze-x: 0px;
+  --gaze-y: 0px;
+  background: var(--red, #e61c1c);
+  color: var(--cream);
+  font-family: var(--font-body);
+}
+
+/* ---------- environment ---------- */
+
+.home__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 100%);
+}
+
+.home__orb {
+  position: absolute;
+  z-index: 1;
+  left: var(--orb-x);
+  top: var(--orb-y);
+  width: 128px;
+  height: 128px;
+  margin: -64px 0 0 -64px;
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  pointer-events: none;
+}
+
+.home__orb--sun {
+  opacity: var(--sun-o);
+  background: radial-gradient(circle at 36% 32%, #fff8dd, #f7d881 62%, #e8b23f);
+  box-shadow: 0 0 0 12px rgba(247, 216, 129, 0.16), 0 0 60px 12px rgba(247, 216, 129, 0.32);
+}
+
+.home__orb--moon {
+  opacity: var(--moon-o);
+  background: radial-gradient(circle at 36% 32%, #fefdf8, #dfe4f1 64%, #b9c2d8);
+  box-shadow: 0 0 0 12px rgba(223, 228, 241, 0.12);
+}
+
+.home__orb--moon::before,
+.home__orb--moon::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(12, 13, 16, 0.12);
+}
+
+.home__orb--moon::before {
+  width: 26px;
+  height: 22px;
+  left: 24px;
+  top: 42px;
+}
+
+.home__orb--moon::after {
+  width: 16px;
+  height: 16px;
+  right: 26px;
+  top: 68px;
+}
+
+.home__stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: var(--stars-o);
+  pointer-events: none;
+}
+
+.home__stars i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: var(--cream);
+  animation-name: home-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.home__clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: var(--cloud-o);
+  color: #f3eee2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.home__cloud {
+  position: absolute;
+  width: 230px;
+  fill: currentColor;
+  animation-name: home-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.home__cloud--1 {
+  top: 12%;
+  animation-duration: 104s;
+  animation-delay: -12s;
+}
+
+.home__cloud--2 {
+  top: 26%;
+  width: 170px;
+  animation-duration: 138s;
+  animation-delay: -70s;
+}
+
+.home__cloud--3 {
+  top: 5%;
+  width: 132px;
+  animation-duration: 164s;
+  animation-delay: -104s;
+}
+
+@keyframes home-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes home-drift {
+  from {
+    transform: translateX(-320px);
+  }
+  to {
+    transform: translateX(calc(100vw + 320px));
+  }
+}
+
+/* ---------- artboard ---------- */
+
+.home__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.home__art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 900px;
+  transform: translate(-50%, -50%) scale(var(--art-scale));
+  transform-origin: center center;
+}
+
+.home__art:focus {
+  outline: none;
+}
+
+.home__skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 40;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 0 0 12px 0;
+  padding: 10px 18px;
+  font-weight: 800;
+}
+
+.home__skip:focus {
+  left: 0;
+}
+
+/* Ambient light over the artwork. Multiply keeps the black line work
+   black while pulling the cream toward the current sky. */
+.home__wash {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--wash-c);
+  opacity: var(--wash-o);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* ---------- wordmark ---------- */
+
+.home__mark {
+  position: absolute;
+  top: 66px;
+  left: 26px;
+  z-index: 4;
+  font-family: 'Anton', 'Archivo Black', 'Arial Narrow', Impact, sans-serif;
+  font-size: 260px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+  -webkit-text-stroke: 15px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 16px 16px 0 var(--ink);
+  transform: rotate(-2.4deg);
+  transform-origin: left bottom;
+  user-select: none;
+}
+
+/* ---------- hand-drawn decorations ---------- */
+
+.home__sparks {
+  position: absolute;
+  top: -6px;
+  left: -30px;
+  z-index: 4;
+  width: 210px;
+  height: 150px;
+  pointer-events: none;
+}
+
+.home__sparks i {
+  position: absolute;
+  display: block;
+  width: 54px;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--cream);
+}
+
+.home__sparks i:nth-child(1) {
+  top: 62px;
+  left: 12px;
+  transform: rotate(-52deg);
+}
+
+.home__sparks i:nth-child(2) {
+  top: 22px;
+  left: 58px;
+  width: 46px;
+  transform: rotate(-66deg);
+}
+
+.home__sparks i:nth-child(3) {
+  top: 4px;
+  left: 116px;
+  width: 40px;
+  transform: rotate(-80deg);
+}
+
+.home__sparks i:nth-child(4) {
+  top: 104px;
+  left: 0;
+  width: 40px;
+  transform: rotate(-40deg);
+}
+
+.home__flashes {
+  position: absolute;
+  top: 176px;
+  left: 1128px;
+  z-index: 4;
+  width: 150px;
+  height: 160px;
+  pointer-events: none;
+}
+
+.home__flashes i {
+  position: absolute;
+  display: block;
+  height: 9px;
+  border-radius: 6px;
+  background: var(--cream);
+}
+
+.home__flashes i:nth-child(1) {
+  top: 26px;
+  left: 18px;
+  width: 74px;
+  transform: rotate(38deg);
+}
+
+.home__flashes i:nth-child(2) {
+  top: 4px;
+  left: 66px;
+  width: 62px;
+  transform: rotate(56deg);
+}
+
+.home__flashes i:nth-child(3) {
+  top: 76px;
+  left: 0;
+  width: 58px;
+  transform: rotate(24deg);
+}
+
+.home__burst {
+  position: absolute;
+  top: 560px;
+  left: 40px;
+  z-index: 4;
+  width: 116px;
+  height: 116px;
+  pointer-events: none;
+}
+
+.home__burst svg {
+  width: 100%;
+  height: 100%;
+  animation: home-burst 14s ease-in-out infinite;
+}
+
+.home__arrow {
+  position: absolute;
+  top: 318px;
+  left: 320px;
+  z-index: 4;
+  width: 250px;
+  height: 170px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+@keyframes home-burst {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(14deg) scale(1.06);
+  }
+}
+
+/* ---------- mascot + ledge ---------- */
+
+.home__stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 900px;
+  z-index: 6;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.home__char {
+  position: absolute;
+  top: 123px;
+  left: 92px;
+  right: 0;
+  margin-inline: auto;
+  width: 688px;
+  height: 580px;
+  transition: top 0.42s cubic-bezier(0.34, 1.1, 0.5, 1);
+}
+
+.home.is-ducking .home__char {
+  /* character now lifts/excites instead of ducking; keep a gentle
+     settle so the ledge stays visually anchored */
+  top: 123px;
+}
+
+.home.is-ducking .home__ledge,
+.home.is-ducking .home__explore {
+  opacity: 0.55;
+}
+
+.home__ledge {
+  position: absolute;
+  top: 628px;
+  left: 280px;
+  right: 292px;
+  height: 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  z-index: 2;
+  transform: rotate(-0.18deg);
+}
+
+/* The button hover wins over the pointer gaze (it targets the character
+   directly instead of inheriting from .home). */
+.home.is-looking-button .jax-char {
+  --gaze-x: 9px;
+  --gaze-y: 7px;
+}
+
+/* ---------- explore ---------- */
+
+.home__explore {
+  position: absolute;
+  left: 50%;
+  top: 748px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 34px 22px 38px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 7px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 10px 10px 0 var(--ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease;
+}
+
+.home__explore svg {
+  width: 34px;
+  height: 34px;
+}
+
+.home__explore:hover {
+  background: #fffdf6;
+  transform: translate(-2px, -2px) translateX(0);
+  box-shadow: 12px 12px 0 var(--ink);
+}
+
+.home__explore:active {
+  transform: translate(4px, 4px) translateX(0);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.home__explore:focus-visible {
+  outline: 5px solid var(--cream);
+  outline-offset: 6px;
+}
+
+/* ---------- socials ---------- */
+
+.home__socials {
+  position: absolute;
+  left: 58px;
+  bottom: 44px;
+  z-index: 9;
+  display: flex;
+  gap: 22px;
+}
+
+.home__social {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  color: var(--ink);
+  background: var(--cream);
+  border: 7px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--ink);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+}
+
+.home__social:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--ink);
+}
+
+.home__social:active {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.home__diag {
+  position: absolute;
+  right: 44px;
+  bottom: 30px;
+  z-index: 4;
+  width: 232px;
+  height: 186px;
+  background: repeating-linear-gradient(
+    122deg,
+    transparent 0 16px,
+    var(--ink) 16px 25px
+  );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ---------- Zzz (sleep) ---------- */
+
+.home__zzz {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-10%);
+  z-index: 7;
+  pointer-events: none;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.home__zzz-glyph {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  animation: home-zzz 3.2s ease-in-out infinite;
+}
+
+.home__zzz-glyph--1 {
+  font-size: 34px;
+  left: 0;
+  top: 0;
+  animation-delay: 0s;
+}
+
+.home__zzz-glyph--2 {
+  font-size: 26px;
+  left: 34px;
+  top: -18px;
+  animation-delay: 1.05s;
+}
+
+.home__zzz-glyph--3 {
+  font-size: 40px;
+  left: 62px;
+  top: -42px;
+  animation-delay: 2.1s;
+}
+
+@keyframes home-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -70px) scale(1.1);
+  }
+}
+
+/* ---------- speech bubble ---------- */
+
+.home__speech {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  transform: translateX(12%);
+  z-index: 10;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 18px 18px 18px 4px;
+  padding: 10px 16px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  box-shadow: 6px 6px 0 var(--ink);
+  white-space: nowrap;
+  animation: home-speech-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes home-speech-in {
+  from {
+    opacity: 0;
+    transform: translateX(12%) translateY(8px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(12%) translateY(0) scale(1);
+  }
+}
+
+/* ---------- excited marks ---------- */
+
+.home__excited-marks {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-34%);
+  z-index: 7;
+  width: 120px;
+  height: 120px;
+  pointer-events: none;
+}
+
+.home__excited-marks i {
+  position: absolute;
+  display: block;
+  width: 22px;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--cream);
+  box-shadow: 2px 2px 0 var(--ink);
+  animation: home-spark 0.7s ease-out infinite;
+}
+
+.home__excited-marks i:nth-child(1) {
+  top: 10px;
+  left: 0;
+  transform: rotate(-30deg);
+  animation-delay: 0s;
+}
+
+.home__excited-marks i:nth-child(2) {
+  top: 0;
+  left: 46px;
+  transform: rotate(10deg);
+  animation-delay: 0.12s;
+}
+
+.home__excited-marks i:nth-child(3) {
+  top: 26px;
+  left: 86px;
+  transform: rotate(40deg);
+  animation-delay: 0.24s;
+}
+
+@keyframes home-spark {
+  0%,
+  100% {
+    transform: scale(1) rotate(var(--r, 0deg));
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.25) rotate(var(--r, 0deg));
+    opacity: 1;
+  }
+}
+
+/* ---------- tablet ---------- */
+
+@media (max-width: 1100px) {
+  .home__mark {
+    font-size: 190px;
+  }
+}
+
+/* ---------- mobile: a normal stacked page ---------- */
+
+@media (max-width: 860px) {
+  .home {
+    position: relative;
+    inset: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    overflow-x: hidden;
+  }
+
+  .home__frame {
+    position: relative;
+    inset: auto;
+    display: block;
+    padding: 18px 18px 28px;
+  }
+
+  .home__art {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    min-height: calc(100dvh - 46px);
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .home__mark {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-start;
+    font-size: clamp(84px, 23vw, 150px);
+    text-shadow: 8px 8px 0 var(--ink);
+    -webkit-text-stroke: 8px var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .home__sparks,
+  .home__flashes,
+  .home__burst,
+  .home__arrow,
+  .home__diag {
+    display: none;
+  }
+
+  .home__stage {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: auto;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .home__char {
+    position: relative;
+    top: 0;
+    left: auto;
+    right: auto;
+    margin-inline: auto;
+    width: min(84vw, 380px);
+    height: auto;
+    aspect-ratio: 640 / 540;
+  }
+
+  .home.is-ducking .home__char {
+    top: 0;
+    transform: translateY(26%);
+  }
+
+  .home__ledge {
+    top: 87.04%;
+    left: 2%;
+    right: 2%;
+    height: 7px;
+  }
+
+  .home__explore {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin-top: auto;
+    padding: 16px 24px;
+    border-width: 5px;
+    border-radius: 999px;
+    box-shadow: 6px 6px 0 var(--ink);
+    font-size: clamp(19px, 5.4vw, 26px);
+    gap: 12px;
+  }
+
+  .home__explore svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .home__explore:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  .home__explore:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .home__socials {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    margin-top: 26px;
+    gap: 16px;
+  }
+
+  .home__social {
+    width: 62px;
+    height: 62px;
+    border-width: 5px;
+    border-radius: 18px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .home__orb {
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    border-width: 4px;
+  }
+
+  .home__cloud {
+    width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__stars i,
+  .home__cloud,
+  .home__burst svg,
+  .home__zzz-glyph,
+  .home__speech,
+  .home__excited-marks i {
+    animation: none !important;
+  }
+
+  .home__char {
+    transition: none;
+  }
+}
